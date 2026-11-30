@@ -11,8 +11,22 @@ const cfg = {
   database: process.env.DB_NAME || "siaga_lebak_selatan",
 };
 
+// Koneksi terenkripsi (SSL/TLS) untuk database di cloud seperti Aiven. Diaktifkan dengan DB_SSL=true.
+// Sertifikat CA dari penyedia (Aiven: "CA certificate" di halaman layanan) diisi lewat DB_SSL_CA (isi teks PEM; boleh ditulis satu baris dengan \n)
+// atau DB_SSL_CA_FILE (alamat berkas, mis. /etc/secrets/ca.pem pada Render Secret Files). Tanpa DB_SSL, tidak ada perubahan (XAMPP/lokal tetap seperti biasa).
+function opsiSsl() {
+  if (!/^(true|1)$/i.test(process.env.DB_SSL || "")) return undefined;
+  let ca = (process.env.DB_SSL_CA || "").replace(/\\n/g, "\n").trim();
+  if (!ca && process.env.DB_SSL_CA_FILE) ca = fs.readFileSync(process.env.DB_SSL_CA_FILE, "utf8");
+  if (!ca) console.warn("DB_SSL=true tetapi DB_SSL_CA / DB_SSL_CA_FILE kosong: server database harus memakai sertifikat yang dikenal umum. Untuk Aiven, isi sertifikat CA-nya.");
+  return { ...(ca && { ca }), rejectUnauthorized: true }; // sertifikat server tetap diperiksa
+}
+const ssl = opsiSsl();
+
 const pool = mysql.createPool({
   ...cfg,
+  ...(ssl && { ssl }),
+  connectTimeout: 30000, // database cloud gratis bisa lambat bangun setelah lama tidak dipakai
   waitForConnections: true,
   connectionLimit: 10,
   charset: "utf8mb4",
@@ -43,7 +57,7 @@ const UP = `u.nama_lengkap AS namaLengkap, u.jenis_kelamin AS jenisKelamin, u.hp
 async function init() {
   if (!/^\w+$/.test(cfg.database)) throw new Error("DB_NAME hanya boleh berisi huruf, angka, dan garis bawah.");
   try {
-    const c = await mysql.createConnection({ host: cfg.host, port: cfg.port, user: cfg.user, password: cfg.password });
+    const c = await mysql.createConnection({ host: cfg.host, port: cfg.port, user: cfg.user, password: cfg.password, ...(ssl && { ssl }), connectTimeout: 30000 });
     await c.query(`CREATE DATABASE IF NOT EXISTS \`${cfg.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
     await c.end();
   } catch (e) {
