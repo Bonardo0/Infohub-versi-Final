@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ## Revisi 27: keamanan
 
 - **Header keamanan** (`keamanan.js`, memakai paket **helmet**; wajib `npm install` sekali): Content-Security-Policy (skrip hanya dari server sendiri), X-Frame-Options, nosniff, Referrer-Policy `strict-origin-when-cross-origin`, HSTS (production), COOP/CORP, Permissions-Policy, dan `Cache-Control: no-store` untuk jawaban `/api`. Peta Leaflet, ubin OpenStreetMap, gambar berita, video YouTube, Google Fonts, dan geolokasi peta sudah diizinkan. Berita Google News dan YouTube diambil oleh **server**, jadi tidak terkena header ini.
@@ -419,3 +420,6 @@ Di halaman **Relawan & Lembaga** (login admin) ada baris **Surat Pernyataan Rela
 3. **Pratinjau PDF terisi** (data contoh), lalu **Simpan**. Relawan berikutnya mengunduh surat dari template baru yang sudah terisi datanya. **Kembalikan ke bawaan** memulihkan template awal.
 - Template dan letak penanda disimpan di tabel `pengaturan` (dibuat otomatis oleh `schema.sql`). API: `GET /api/surat-template`, `GET /api/surat-template/berkas` (publik), `PUT`/`DELETE /api/surat-template` (admin, tercatat di Log Aktivitas).
 - Pratinjau halaman memakai pdf.js (`public/vendor/pdfjs/`, lisensi Apache-2.0); pengisian PDF memakai pdf-lib di browser pendaftar.
+=======
+# Infohub-versi-Final
+>>>>>>> 59059221e219862d669f07aa3b0be9523e8edc75
