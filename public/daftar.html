@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Register - Siaga Lebak Selatan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/akun-halaman.css">
+  <link rel="stylesheet" href="/ux.css">
+  <link rel="stylesheet" href="/dialog.css">
+  <link rel="icon" type="image/png" href="/img/infohub-favicon.png">
+</head>
+<body>
+<main class="halaman halaman-sedang">
+  <a class="kembali" href="/"><svg class="ikon-kembali" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Kembali ke beranda</span></a>
+  <section class="kartu" aria-labelledby="judul-form">
+    <a class="merek-akun" href="/" aria-label="Infohub, ke beranda"><img src="/img/infohub-logo.png" alt="" width="191" height="199"></a>
+    <h1 id="judul-form">Buat akun Infohub</h1>
+    <p class="sub">Dengan akun, Anda bisa mengirim laporan lapangan dan mendaftar sebagai relawan atau lembaga. Semua kolom wajib diisi.</p>
+    <form id="form" data-aksi="daftar" autocomplete="off">
+      <fieldset class="grup">
+        <legend><span class="no" aria-hidden="true">1</span> Akun</legend>
+        <label><span class="lbl">Email</span> <input data-ikon="surel" type="email" name="email" required maxlength="120" autocomplete="email" placeholder="nama@email.com"></label>
+        <label><span class="lbl">Password</span> <input data-ikon="kunci" type="password" name="password" required minlength="8" maxlength="100" autocomplete="new-password" placeholder="Minimal 8 karakter" aria-describedby="kekuatan-ket"></label>
+        <div class="kekuatan" id="kekuatan" hidden><div class="kekuatan-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="bantu" id="kekuatan-ket" aria-live="polite"></p></div>
+      </fieldset>
+
+      <fieldset class="grup">
+        <legend><span class="no" aria-hidden="true">2</span> Data diri</legend>
+        <label><span class="lbl">Nama Lengkap</span> <input data-ikon="orang" name="namaLengkap" required maxlength="80" pattern="[\p{L} .'\-]+" title="Huruf, spasi, titik, apostrof, tanda hubung" autocomplete="name" placeholder="Sesuai identitas Anda"></label>
+        <div class="dua">
+          <label><span class="lbl">Jenis Kelamin</span>
+            <select data-ikon="orang" name="jenisKelamin" required>
+              <option value="" disabled selected>Pilih jenis kelamin</option>
+              <option>Laki-laki</option>
+              <option>Perempuan</option>
+              <option>Tidak ingin menyebutkan</option>
+            </select>
+          </label>
+          <label><span class="lbl">Nomor Kontak</span> <input data-ikon="telepon" type="tel" name="hp" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="0812 3456 7890" aria-describedby="hp-ket"></label>
+        </div>
+        <p class="bantu" id="hp-ket">Gunakan nomor telepon atau WhatsApp yang bisa dihubungi.</p>
+        <div class="dua">
+          <label><span class="lbl">Tempat Lahir</span> <input data-ikon="lokasi" name="tempatLahir" required maxlength="60" pattern="[\p{L} .'\-\/]+" title="Hanya huruf" autocomplete="off" placeholder="Contoh: Medan"></label>
+          <div class="label" role="group" aria-labelledby="lbl-lahir">
+            <span id="lbl-lahir" class="lbl">Tanggal Lahir</span>
+            <div class="tgl">
+              <input id="tgl-d" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Tanggal (DD)" required>
+              <input id="tgl-m" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Bulan (MM)" required>
+              <input id="tgl-y" class="tahun" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Tahun (YYYY)" required>
+            </div>
+          </div>
+        </div>
+        <p class="bantu" id="tgl-ket" role="status">Tulis tanggal lahir Anda (hari, bulan, tahun).</p>
+      </fieldset>
+
+      <p class="catatan"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Data sensitif (nomor kontak, dan lainnya) hanya digunakan untuk keperluan pendataan. Tidak akan ditampilkan kepada publik.</span></p>
+      <p class="galat" id="galat" role="alert"></p>
+      <button class="tombol" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg> <span class="tbl-teks">Buat akun</span></button>
+    </form>
+    <p class="tautan tengah">Sudah punya akun? <a href="/masuk" id="ke-masuk">Login sebagai Publik</a></p>
+  </section>
+</main>
+<script src="/dialog.js"></script>
+<script src="/akun-halaman.js"></script>
+<script src="/ux.js"></script>
+</body>
+</html>

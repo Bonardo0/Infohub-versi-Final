@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c4a57">
+  <title>Infohub - Informasi Megathrust Selat Sunda</title>
+  <meta name="description" content="Informasi terkini megathrust Selat Sunda di Lebak Selatan, Banten: berita terverifikasi, peta kejadian, laporan lapangan, dan pendaftaran relawan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="peta-ui.css">
+  <link rel="stylesheet" href="dialog.css">
+  <link rel="stylesheet" href="responsif.css">
+  <link rel="stylesheet" href="dasbor.css">
+  <link rel="stylesheet" href="ux.css">
+  <link rel="icon" type="image/png" href="/img/infohub-favicon.png">
+</head>
+<body>
+<div class="app">
+  <!-- Menu samping. Bagian ini sengaja dipisah supaya mudah diganti oleh tim lain. -->
+  <nav id="sidebar" aria-label="Menu utama">
+    <a class="merek" href="#timeline" title="Ke Timeline (beranda)" aria-label="Infohub, ke Timeline"><img src="/img/infohub-logo.png" alt="" width="191" height="199"></a>
+    <ul>
+      <li><a href="#timeline" data-view="timeline" aria-current="page"><img class="ikon-nav" src="/icons/timeline.png" alt="" width="24" height="24"> <span class="nav-teks"><span class="nav-judul">Timeline</span><small class="nav-ket">Lihat berita dan informasi terbaru</small></span></a></li>
+      <li><a href="#peta" data-view="peta"><img class="ikon-nav" src="/icons/peta.png" alt="" width="24" height="24"> <span class="nav-teks"><span class="nav-judul">Peta</span><small class="nav-ket">Lihat lokasi kejadian dan wilayah terdampak gempa</small></span></a></li>
+      <li><a href="#relawan" data-view="relawan"><img class="ikon-nav" src="/icons/relawan.png" alt="" width="24" height="24"> <span class="nav-teks"><span class="nav-judul">Relawan &amp; Lembaga</span><small class="nav-ket">Daftar sebagai Relawan</small></span> <span class="lencana" id="badge-relawan" hidden></span></a></li>
+      <li><a href="#laporan" data-view="laporan"><img class="ikon-nav" src="/icons/laporan.png" alt="" width="24" height="24"> <span class="nav-teks"><span class="nav-judul">Laporan Lapangan</span><small class="nav-ket">Laporkan kejadian di sekitar Anda</small></span></a></li>
+      <!-- Notifikasi hanya muncul untuk admin -->
+      <li id="nav-notif" hidden><a href="#notifikasi" data-view="notifikasi" id="link-notif"><img class="ikon-nav" src="/icons/notifikasi.png" alt="" width="24" height="24"> <span>Notifikasi</span> <span class="lencana" id="badge-notif" hidden></span></a></li>
+      <!-- Log Aktivitas hanya muncul untuk admin -->
+      <li id="nav-log" hidden><a href="#log" data-view="log"><img class="ikon-nav" src="/icons/log.png" alt="" width="24" height="24"> <span>Log Aktivitas</span></a></li>
+      <li><a href="#donasi" data-view="donasi"><img class="ikon-nav" src="/icons/donasi.svg" alt="" width="24" height="24"> <span class="nav-teks"><span class="nav-judul">Donasi</span><small class="nav-ket">Bantu GMLS dan masyarakat yang terdampak</small></span></a></li>
+      <li><a href="#tentang" data-view="tentang"><img class="ikon-nav" src="/icons/tentang.png" alt="" width="24" height="24"> <span class="nav-teks"><span class="nav-judul">Tentang</span><small class="nav-ket">Kenali tentang kami</small></span></a></li>
+    </ul>
+  </nav>
+  <!-- Latar gelap di belakang menu saat dibuka di HP/tablet -->
+  <div id="menu-latar" class="menu-latar" hidden></div>
+
+  <div class="konten">
+    <!-- Bilah atas: tombol Menu (hanya di HP/tablet), nama situs, dan tombol Masuk / akun. Tetap terlihat saat halaman digulir. -->
+    <div class="topbar">
+      <div class="wrap topbar-in">
+        <button id="btn-menu" class="btn-menu" type="button" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false"><img src="/icons/menu.png" alt="" width="24" height="24"><span>Menu</span></button>
+        <span class="topbar-merek">Infohub</span>
+        <div class="akun" id="akun"></div>
+      </div>
+    </div>
+    <header class="top">
+      <div class="wrap">
+        <div class="bar">
+          <div class="bar-judul">
+            <h1>Siaga Lebak Selatan</h1>
+            <p>Informasi terkini tentang megathrust Selat Sunda di Lebak, Banten, untuk relawan dan masyarakat.</p>
+          </div>
+        </div>
+        <div class="status" role="status">
+          <span class="dot" id="dot" aria-hidden="true"></span>
+          <span id="updated">Memuat informasi...</span>
+          <span id="countdown"></span>
+          <button id="refresh" type="button">Muat ulang sekarang</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== Halaman: Timeline ===== -->
+    <main id="view-timeline" class="wrap layout">
+      <section aria-label="Daftar informasi">
+        <p class="ajakan"><a href="#laporan">Punya informasi dari lapangan? Kirim laporan atau pengumuman &rarr;</a> <span class="kecil">(perlu masuk)</span></p>
+        <div class="tools">
+          <input id="search" type="search" placeholder="Cari judul atau kecamatan" aria-label="Cari informasi">
+          <select id="range" aria-label="Rentang waktu">
+            <option value="1d">24 jam terakhir</option>
+            <option value="7d" selected>7 hari terakhir</option>
+            <option value="30d">30 hari terakhir</option>
+          </select>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Filter timeline"></div>
+        <p class="notice" id="notice" hidden></p>
+        <ol class="feed" id="feed"></ol>
+      </section>
+
+      <aside aria-label="Informasi pendukung">
+        <section class="kartu situasi" aria-labelledby="sit-judul">
+          <h2 id="sit-judul" class="sit-judul"><span aria-hidden="true">🔺</span> Situasi Terkini</h2>
+          <div id="mini-peta" class="peta-mini" role="img" aria-label="Peta mini situasi terkini di Selat Sunda dan Lebak Selatan. Klik untuk membuka peta lengkap."></div>
+          <div class="sit-isi">
+            <ul class="legenda" id="legenda-mini"></ul>
+            <p class="kecil">Titik 7 hari terakhir. Gempa: BMKG.</p>
+            <a class="btn btn-lebar" href="#peta">Lihat Peta Lengkap &rarr;</a>
+          </div>
+        </section>
+        <h2>Tentang megathrust Selat Sunda</h2>
+        <p class="disclaimer tentang">Megathrust adalah zona pertemuan lempeng di bawah laut yang bisa memicu gempa besar dan tsunami. Para ahli menyebut segmen Selat Sunda sebagai zona yang perlu diwaspadai. Halaman ini mengumpulkan kabar dari Lebak agar relawan dapat memahami kondisi di lapangan.</p>
+        <h2>Ingin menjadi relawan?</h2>
+        <p><a class="btn" href="#relawan">Daftar sebagai relawan</a></p>
+        <h2>Ingin ikut mendukung?</h2>
+        <p class="disclaimer tentang">Dukung kegiatan mitigasi kebencanaan Gugus Mitigasi Lebak Selatan (GMLS) lewat donasi.</p>
+        <p><a class="btn btn-donasi" href="#donasi">Donasi Sekarang!</a></p>
+        <h2>Nomor darurat</h2>
+        <dl class="phones">
+          <dt>112</dt><dd>Layanan darurat umum</dd>
+          <dt>115</dt><dd>Basarnas (pencarian & pertolongan)</dd>
+          <dt>117</dt><dd>BNPB</dd>
+        </dl>
+        <h2>Sumber resmi</h2>
+        <ul class="links">
+          <li><a href="https://www.bmkg.go.id/gempabumi/gempabumi-terkini" target="_blank" rel="noopener noreferrer">Gempa bumi terkini (BMKG)</a></li>
+          <li><a href="https://www.bmkg.go.id/cuaca/peringatan-dini-cuaca" target="_blank" rel="noopener noreferrer">Peringatan dini cuaca (BMKG)</a></li>
+          <li><a href="https://inarisk.bnpb.go.id" target="_blank" rel="noopener noreferrer">InaRISK (BNPB)</a></li>
+        </ul>
+        <p class="disclaimer">Setiap informasi tampil setelah diperiksa dan disetujui admin GMLS (tanda "Terverifikasi"). Tetap cek ke BMKG dan BPBD Kabupaten Lebak sebelum mengambil tindakan di lapangan.</p>
+      </aside>
+    </main>
+
+    <!-- ===== Halaman: Baca (satu berita, video, atau laporan; diisi oleh baca.js) ===== -->
+    <main id="view-baca" class="wrap baca" hidden>
+      <div class="baca-kolom">
+        <button type="button" class="btn sekunder baca-kembali" id="baca-kembali">&larr; Kembali</button>
+        <div id="baca-isi" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <!-- ===== Halaman: Relawan & Lembaga ===== -->
+    <main id="view-relawan" class="wrap" hidden>
+      <section class="kartu" aria-labelledby="reg-judul">
+        <h2 id="reg-judul">Daftar sebagai Relawan &amp; Lembaga</h2>
+        <p id="sudah-masuk" hidden></p>
+        <div id="perlu-masuk" class="kolom" hidden>
+          <p>Pendaftaran relawan dan lembaga memerlukan akun. Masuk atau buat akun terlebih dahulu.</p>
+          <div><button class="btn" type="button" id="btn-daftar-tamu">Daftar sebagai Relawan / Lembaga</button></div>
+        </div>
+        <div id="data-saya" class="kolom" hidden>
+          <!-- Komunitas WhatsApp: hanya tampil setelah pendaftaran DITERIMA admin (diatur oleh akun.js lewat aturVerifikasiSaya). Alamat grup: WA_KOMUNITAS di akun.js -->
+          <div class="penugasan" id="blok-wa" hidden>
+            <h3>Komunitas WhatsApp Relawan</h3>
+            <p class="kecil">Pendaftaran Anda sudah diterima. Bergabunglah ke grup untuk koordinasi dan kabar terbaru dari GMLS.</p>
+            <div><a class="btn" id="btn-wa" href="https://chat.whatsapp.com/JGRjsY5MUk68j9pGSpC4VR" target="_blank" rel="noopener noreferrer">Join Whatsapp Community</a></div>
+          </div>
+          <!-- Status verifikasi pendaftaran: tampil bila pendaftaran masih menunggu atau ditolak admin (diisi oleh akun.js) -->
+          <div class="penugasan" id="verifikasi-saya" hidden>
+            <h3>Verifikasi Pendaftaran</h3>
+            <p id="verifikasi-status"></p>
+            <p class="kecil" id="verifikasi-ket"></p>
+            <div><button type="button" class="btn" id="btn-edit-daftar" hidden>Perbaiki pendaftaran</button></div>
+            <p id="verifikasi-msg" role="status" class="kecil"></p>
+          </div>
+          <!-- Penugasan saya: Ready atau Sedang bertugas (diisi oleh akun.js) -->
+          <!-- Status saya: relawan mengubah status sendiri (diisi oleh akun.js) -->
+          <div class="penugasan" id="status-saya" hidden>
+            <h3>Status Anda</h3>
+            <p>Status saat ini: <span id="status-saat-ini"></span></p>
+            <div class="status-ubah">
+              <label for="status-pilih" class="kecil">Ubah status menjadi</label>
+              <select id="status-pilih" class="pil" aria-label="Pilih status baru"></select>
+              <button type="button" class="btn" id="btn-ubah-status" disabled>Ubah status</button>
+            </div>
+            <p id="status-msg" role="status" class="kecil"></p>
+          </div>
+          <div class="penugasan" id="penugasan-saya" hidden>
+            <h3>Penugasan Anda</h3>
+            <p id="penugasan-status"></p>
+            <p class="kecil" id="penugasan-ket"></p>
+            <div><button class="btn" type="button" id="btn-selesai-tugas" hidden>Saya sudah selesai bertugas</button></div>
+          </div>
+          <p class="kecil" id="info-hapus-data">Anda dapat menghapus data sensitif Anda (identitas, kontak, alamat, kontak darurat, foto, dan surat) kapan saja. Nama, Keahlian, dan lokasi tugas Anda tetap tampil di tabel dengan status Tidak Aktif beserta tanggalnya, sebagai riwayat bahwa Anda pernah bertugas. Akun login Anda tetap ada dan Anda bisa mendaftar lagi nanti.</p>
+          <div><button class="btn sekunder" type="button" id="btn-hapus-data">Hapus data relawan saya</button></div>
+        </div>
+        <form id="form-reg" class="kolom" autocomplete="off">
+          <p class="kecil">Data identitas, alamat, kontak darurat, dan surat hanya dapat dilihat admin GMLS dan tidak ditampilkan ke publik. Pendaftaran Anda diperiksa admin GMLS terlebih dahulu. Setelah diterima, status awal Anda adalah Tidak Aktif dan Anda dapat mengubah status sendiri di halaman ini.</p>
+          <p class="kecil galat-info" id="reg-mode-edit" hidden>Anda sedang memperbaiki pendaftaran yang ditolak. Data lama sudah terisi. Foto dan surat yang sudah tersimpan tidak perlu diunggah lagi, kecuali ingin menggantinya.</p>
+          <p class="kecil">Tanda <span class="wajib" aria-hidden="true">*</span> berarti wajib diisi.</p>
+
+          <!-- Pilih jenis pendaftar. Isi formulir baru tampil setelah salah satu dipilih. -->
+          <fieldset class="pilih-jenis" id="reg-jenis">
+            <legend>Daftar sebagai <span class="wajib" aria-hidden="true">*</span></legend>
+            <label class="kartu-pilih"><input type="radio" name="jenis" value="Relawan" required>
+              <span><strong>Individu</strong><span class="kecil">Saya mendaftar sendiri</span></span>
+            </label>
+            <label class="kartu-pilih"><input type="radio" name="jenis" value="Lembaga" required>
+              <span><strong>Lembaga</strong><span class="kecil">Saya mewakili organisasi</span></span>
+            </label>
+          </fieldset>
+
+          <div id="reg-isi" class="kolom" hidden>
+            <fieldset class="form">
+              <legend>Peran</legend>
+              <label data-untuk="Lembaga" hidden><span class="nama-kolom">Nama Lembaga <span class="wajib" aria-hidden="true">*</span></span>
+                <input name="nama" required maxlength="80" pattern="[\p{L} ]+" title="Hanya huruf dan spasi" placeholder="Contoh: PMI Lebak">
+              </label>
+              <label><span class="nama-kolom">Keahlian <span class="wajib" aria-hidden="true">*</span></span>
+                <select name="keahlian" required>
+                  <option value="" disabled selected>Pilih Keahlian</option>
+                  <option>Pencarian dan Pertolongan</option>
+                  <option>Pengungsian dan Perlindungan</option>
+                  <option>Logistik</option>
+                  <option>Kesehatan</option>
+                  <option>Pendidikan</option>
+                  <option>Pemulihan</option>
+                </select>
+              </label>
+              <label><span class="nama-kolom">Detail Keahlian <span class="wajib" aria-hidden="true">*</span></span>
+                <input name="keahlianDetail" required minlength="3" maxlength="200" placeholder="Contoh (Kesehatan): Perawat IGD, bersertifikat BTCLS">
+              </label>
+              <label><span class="nama-kolom">Lokasi tugas yang diusulkan (opsional)</span>
+                <input name="lokasi" maxlength="60" pattern="[\p{L} ]*" title="Hanya huruf dan spasi" placeholder="Contoh: Bayah">
+              </label>
+              <div class="penuh baris-pengalaman">
+                <label><span class="nama-kolom">Pengalaman (Boleh hanya mencantumkan pengalaman terakhir.) <span class="wajib" aria-hidden="true">*</span></span>
+                  <textarea name="pengalaman" required minlength="3" maxlength="500" rows="4" placeholder="Contoh: Relawan tanggap darurat gempa Cianjur 2022"></textarea>
+                </label>
+                <div class="bidang-grup">
+                  <label><span class="nama-kolom">Keahlian pada pengalaman tersebut <span class="wajib" aria-hidden="true">*</span></span>
+                    <select name="pengalamanBidang" id="reg-bidang" required>
+                      <option value="" disabled selected>Pilih Keahlian</option>
+                      <option>Pencarian dan Pertolongan</option>
+                      <option>Pengungsian dan Perlindungan</option>
+                      <option>Logistik</option>
+                      <option>Kesehatan</option>
+                      <option>Pendidikan</option>
+                      <option>Pemulihan</option>
+                      <option>Lainnya</option>
+                    </select>
+                  </label>
+                  <label id="bidang-lain-kotak" hidden><span class="nama-kolom">Sebutkan bidangnya <span class="wajib" aria-hidden="true">*</span></span>
+                    <input name="pengalamanBidangLain" id="reg-bidang-lain" maxlength="60" pattern="[\p{L} .'\-\/]+" title="Hanya huruf" placeholder="Contoh: Komunikasi dan teknologi" disabled>
+                  </label>
+                </div>
+              </div>
+              <div class="penuh grup-centang" role="radiogroup" aria-labelledby="waktu-judul" id="reg-waktu">
+                <span class="nama-kolom" id="waktu-judul">Ketersediaan waktu <span class="wajib" aria-hidden="true">*</span></span>
+                <span class="kecil">Pilih satu.</span>
+                <label class="centang"><input type="radio" name="ketersediaan" value="Hari kerja (Senin-Jumat)" required> <span>Hari kerja (Senin-Jumat)</span></label>
+                <label class="centang"><input type="radio" name="ketersediaan" value="Akhir pekan (Sabtu-Minggu)" required> <span>Akhir pekan (Sabtu-Minggu)</span></label>
+                <label class="centang"><input type="radio" name="ketersediaan" value="Hari libur nasional" required> <span>Hari libur nasional</span></label>
+                <label class="centang"><input type="radio" name="ketersediaan" value="Siap dipanggil kapan saja (tanggap darurat)" required> <span>Siap dipanggil kapan saja (tanggap darurat)</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form">
+              <legend>Identitas Dasar</legend>
+              <p class="kecil penuh">Data di bawah terisi otomatis dari akun Anda. Anda boleh mengubahnya; perubahan hanya berlaku untuk pendaftaran relawan ini dan tidak mengubah akun login Anda.</p>
+              <label><span class="nama-kolom">Email <span class="wajib" aria-hidden="true">*</span></span>
+                <input type="email" name="email" id="reg-email" required maxlength="120" autocomplete="email">
+              </label>
+              <label><span class="nama-kolom">Nama lengkap <span class="wajib" aria-hidden="true">*</span></span>
+                <input name="namaLengkap" id="reg-nama-lengkap" required maxlength="80" pattern="[\p{L} .'\-]+" title="Huruf, spasi, titik, apostrof, tanda hubung" autocomplete="name">
+              </label>
+              <div class="penuh baris-bagi">
+                <label><span class="nama-kolom">Tempat lahir <span class="wajib" aria-hidden="true">*</span></span>
+                  <input name="tempatLahir" id="reg-tempat-lahir" required maxlength="60" pattern="[\p{L} .'\-\/]+" title="Hanya huruf" placeholder="Contoh: Medan" autocomplete="off">
+                </label>
+                <label><span class="nama-kolom">Tanggal lahir <span class="wajib" aria-hidden="true">*</span></span>
+                  <input type="date" name="tanggalLahir" id="reg-lahir" required>
+                </label>
+                <label><span class="nama-kolom">Usia</span>
+                  <input id="reg-usia" readonly tabindex="-1" placeholder="Terisi otomatis" aria-describedby="usia-ket">
+                </label>
+              </div>
+              <p class="kecil penuh" id="usia-ket">Usia dihitung otomatis dari tanggal lahir. Usia minimal 17 tahun.</p>
+              <label><span class="nama-kolom">Jenis kelamin <span class="wajib" aria-hidden="true">*</span></span>
+                <select name="jenisKelamin" id="reg-jk" required>
+                  <option value="" disabled selected>Pilih</option>
+                  <option>Laki-laki</option>
+                  <option>Perempuan</option>
+                  <option>Tidak ingin menyebutkan</option>
+                </select>
+              </label>
+              <label><span class="nama-kolom">Nomor HP <span class="wajib" aria-hidden="true">*</span></span>
+                <span class="hp"><span class="awalan" aria-hidden="true">+62</span>
+                  <input type="tel" name="hp" id="reg-hp" required inputmode="tel" maxlength="16" pattern="[0-9 \-]{9,16}" title="Contoh: 812 3456 7890 (tanpa +62)" autocomplete="tel-national" aria-label="Nomor HP, setelah +62">
+                </span>
+              </label>
+              <label class="mulai-baris"><span class="nama-kolom">Pekerjaan <span class="wajib" aria-hidden="true">*</span></span>
+                <input name="pekerjaan" id="reg-pekerjaan" required maxlength="80" placeholder="Contoh: Perawat, Mahasiswa, Wiraswasta" autocomplete="organization-title">
+              </label>
+              <h4 class="penuh sub-judul">Kontak Darurat</h4>
+              <p class="kecil penuh">Orang yang dapat dihubungi GMLS bila terjadi sesuatu pada Anda saat bertugas. Gunakan nomor orang lain, bukan nomor Anda sendiri.</p>
+              <label><span class="nama-kolom">Nama kontak darurat <span class="wajib" aria-hidden="true">*</span></span>
+                <span class="kecil" id="kontak-nama-ket">Nama pemilik nomor kontak darurat.</span>
+                <input name="kontakNama" required maxlength="80" pattern="[\p{L} .'\-]+" title="Huruf, spasi, titik, apostrof, tanda hubung" autocomplete="off" placeholder="Contoh: Siti Aminah" aria-describedby="kontak-nama-ket">
+              </label>
+              <label><span class="nama-kolom">Nomor kontak darurat <span class="wajib" aria-hidden="true">*</span></span>
+                <span class="hp"><span class="awalan" aria-hidden="true">+62</span>
+                  <input type="tel" name="kontakHp" id="reg-kontak-hp" required inputmode="tel" maxlength="16" pattern="[0-9 \-]{9,16}" title="Contoh: 812 3456 7890 (tanpa +62)" autocomplete="off" aria-label="Nomor kontak darurat, setelah +62">
+                </span>
+              </label>
+              <label><span class="nama-kolom">Hubungan dengan kontak darurat <span class="wajib" aria-hidden="true">*</span></span>
+                <select name="kontakHubungan" required>
+                  <option value="" disabled selected>Pilih hubungan</option>
+                  <option>Orang tua</option>
+                  <option>Suami / Istri</option>
+                  <option>Anak</option>
+                  <option>Saudara kandung</option>
+                  <option>Kerabat lain</option>
+                  <option>Teman</option>
+                  <option>Rekan kerja</option>
+                  <option>Lainnya</option>
+                </select>
+              </label>
+            </fieldset>
+
+            <fieldset class="form">
+              <legend>Informasi Domisili</legend>
+              <label><span class="nama-kolom">Provinsi <span class="wajib" aria-hidden="true">*</span></span>
+                <input name="provinsi" required maxlength="60" pattern="[\p{L} .'\-\/]+" title="Hanya huruf" placeholder="Contoh: Banten">
+              </label>
+              <label><span class="nama-kolom">Kabupaten / Kota <span class="wajib" aria-hidden="true">*</span></span>
+                <input name="kabupaten" required maxlength="60" pattern="[\p{L} .'\-\/]+" title="Hanya huruf" placeholder="Contoh: Lebak">
+              </label>
+              <label><span class="nama-kolom">Kecamatan <span class="wajib" aria-hidden="true">*</span></span>
+                <input name="kecamatan" required maxlength="60" pattern="[\p{L} .'\-\/]+" title="Hanya huruf" placeholder="Contoh: Bayah">
+              </label>
+              <label><span class="nama-kolom">Desa / Kelurahan (opsional)</span>
+                <input name="desa" maxlength="60" pattern="[\p{L} .'\-\/]*" title="Hanya huruf">
+              </label>
+              <label class="penuh"><span class="nama-kolom">Alamat lengkap <span class="wajib" aria-hidden="true">*</span></span>
+                <textarea name="alamat" required minlength="10" maxlength="200" rows="3" placeholder="Nama jalan, RT/RW, nomor rumah, patokan"></textarea>
+              </label>
+              <label><span class="nama-kolom">Foto profil <span class="wajib" aria-hidden="true">*</span></span>
+                <input type="file" id="reg-foto" accept="image/*" required>
+                <span class="kecil" id="foto-ket">Foto wajah yang jelas (JPG/PNG). Akan dikecilkan otomatis.</span>
+                <img id="foto-prev" class="foto-prev" alt="Pratinjau foto profil" hidden>
+              </label>
+            </fieldset>
+
+            <fieldset class="form">
+              <legend>Surat</legend>
+              <p class="kecil penuh">Berkas surat harus berformat <strong>PDF</strong> atau <strong>DOCX (Word)</strong>, maksimal 2 MB per berkas.</p>
+
+              <!-- Individu -->
+              <div class="surat-blok penuh" data-untuk="Relawan" hidden>
+                <label><span class="nama-kolom">Surat Pernyataan Ketersediaan <span class="wajib" aria-hidden="true">*</span></span>
+                  <input type="file" id="surat-pernyataan" data-jenis="pernyataan" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+                  <span class="kecil" id="surat-pernyataan-ket">Belum ada berkas. Format: PDF atau DOCX (Word).</span>
+                </label>
+                <div class="surat-bantu">
+                  <button type="button" class="btn sekunder" id="btn-buat-surat">Buat surat otomatis (PDF)</button>
+                  <span class="kecil">Data surat terisi otomatis dari formulir ini. Cetak surat, tanda tangani, lalu pindai atau foto menjadi PDF dan unggah di kolom di atas.</span>
+                  <span id="surat-msg" role="status" class="kecil"></span>
+                </div>
+              </div>
+
+              <!-- Lembaga -->
+              <div class="surat-blok penuh" data-untuk="Lembaga" hidden>
+                <label><span class="nama-kolom">Surat Rekomendasi dari Lembaga/Organisasi <span class="wajib" aria-hidden="true">*</span></span>
+                  <input type="file" id="surat-rekomendasi" data-jenis="rekomendasi" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+                  <span class="kecil" id="surat-rekomendasi-ket">Belum ada berkas. Format: PDF atau DOCX (Word).</span>
+                </label>
+                <label><span class="nama-kolom">Surat Tugas dari Lembaga/Organisasi <span class="wajib" aria-hidden="true">*</span></span>
+                  <input type="file" id="surat-tugas" data-jenis="tugas" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+                  <span class="kecil" id="surat-tugas-ket">Belum ada berkas. Format: PDF atau DOCX (Word).</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <label class="centang"><input type="checkbox" name="persetujuan" required> <span>Saya setuju data saya digunakan GMLS untuk koordinasi relawan dan tidak ditampilkan ke publik. <span class="wajib" aria-hidden="true">*</span></span></label>
+            <div>
+              <button class="btn" type="submit" id="btn-kirim-daftar">Daftar sebagai Relawan / Lembaga</button>
+              <button class="btn sekunder" type="button" id="btn-batal-edit" hidden>Batal</button>
+              <span id="reg-msg" role="status"></span>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Statistik: terlihat oleh semua pengunjung (diisi oleh dasbor.js dari data tabel di bawah) -->
+      <section class="kartu dasbor" id="dasbor" aria-labelledby="dasbor-judul">
+        <h2 id="dasbor-judul">Statistik Relawan &amp; Lembaga</h2>
+        <p class="kecil">Dihitung dari data pada tabel di bawah. Hanya menampilkan jumlah, tanpa data pribadi.</p>
+        <div class="dasbor-grid">
+          <section class="dv dv-lebar" aria-labelledby="dv-status-j">
+            <h3 id="dv-status-j">Kesiapan penugasan</h3>
+            <div id="dv-status"></div>
+          </section>
+          <section class="dv" aria-labelledby="dv-lokasi-j">
+            <h3 id="dv-lokasi-j">Sebaran lokasi tugas</h3>
+            <div id="dv-lokasi"></div>
+          </section>
+          <section class="dv" aria-labelledby="dv-keahlian-j">
+            <h3 id="dv-keahlian-j">Keahlian relawan</h3>
+            <div id="dv-keahlian"></div>
+          </section>
+          <section class="dv dv-lebar" aria-labelledby="dv-kehadiran-j">
+            <h3 id="dv-kehadiran-j">Status kehadiran</h3>
+            <div id="dv-kehadiran"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Pendaftar Relawan Baru: hanya terlihat admin. Pendaftar yang diterima pindah ke tabel Daftar Relawan & Lembaga di bawahnya. -->
+      <section class="kartu" id="kartu-verifikasi" aria-labelledby="verif-judul" hidden>
+        <div class="kartu-kepala">
+          <h2 id="verif-judul">Pendaftar Relawan Baru</h2>
+          <button type="button" class="btn sekunder btn-unduh" id="btn-csv-pendaftar" title="Unduh data pendaftar (menunggu dan ditolak) sebagai file CSV, tanpa foto dan surat" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Unduh CSV</span></button>
+        </div>
+        <p class="kecil" id="verif-info"></p>
+        <p id="verif-msg" role="status"></p>
+        <div class="tabel-wrap">
+          <table id="tabel-verifikasi"></table>
+        </div>
+      </section>
+
+      <section class="kartu" aria-labelledby="tabel-judul">
+        <div class="kartu-kepala">
+          <h2 id="tabel-judul">Daftar Relawan &amp; Lembaga</h2>
+          <button type="button" class="btn sekunder btn-unduh" id="btn-csv-relawan" title="Unduh data relawan dan lembaga yang sudah diterima sebagai file CSV, tanpa foto dan surat" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Unduh CSV</span></button>
+        </div>
+        <div class="baris-surat-admin" id="baris-surat-admin" hidden>
+          <div>
+            <strong>Surat Pernyataan Relawan</strong>
+            <p class="kecil">Ganti template PDF surat pernyataan yang diterima pendaftar, lalu tandai letak data mereka (nama, alamat, dan lainnya).</p>
+          </div>
+          <button type="button" class="btn sekunder btn-unduh" id="btn-update-pdf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Update PDF</span></button>
+        </div>
+        <p id="relawan-msg" role="status"></p>
+        <div class="tabel-wrap">
+          <table id="tabel"></table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== Halaman: Peta ===== -->
+    <main id="view-peta" class="wrap" hidden>
+      <div class="peta-layout">
+        <section aria-label="Peta interaktif">
+          <div id="peta" class="peta-besar"></div>
+          <p class="kecil" id="peta-info" role="status"></p>
+        </section>
+        <aside class="peta-samping" aria-label="Legenda dan filter">
+          <section class="kartu situasi" aria-labelledby="sit2-judul">
+            <h2 id="sit2-judul" class="sit-judul"><span aria-hidden="true">🔺</span> Situasi Terkini</h2>
+            <div class="sit-isi">
+              <ul class="legenda" id="legenda"></ul>
+              <p class="kecil">Klik legenda untuk menampilkan atau menyembunyikan jenis titik. Klik titik di peta untuk melihat rincian.</p>
+            </div>
+          </section>
+          <section class="kartu" aria-labelledby="filter-judul">
+            <h2 id="filter-judul">Filter Informasi</h2>
+            <div class="kolom">
+              <select id="f-wilayah" class="saring" aria-label="Wilayah"></select>
+              <select id="f-sumber" class="saring" aria-label="Sumber"></select>
+              <select id="f-kategori" class="saring" aria-label="Kategori"></select>
+              <select id="f-jam" class="saring" aria-label="Rentang waktu"></select>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ===== Halaman: Laporan Lapangan ===== -->
+    <main id="view-laporan" class="wrap" hidden>
+      <section class="kartu" aria-labelledby="lapor-judul">
+        <h2 id="lapor-judul">Kirim Laporan atau Pengumuman</h2>
+        <p id="lapor-info" class="kecil"></p>
+        <form id="form-lapor" class="form" autocomplete="off">
+          <label>Kategori
+            <select name="kategori" id="lapor-kategori" required></select>
+          </label>
+          <label>Lokasi (desa/kecamatan)
+            <input name="lokasi" required minlength="3" maxlength="80" placeholder="Contoh: Desa Cihara, Kec. Cihara">
+          </label>
+          <label class="penuh">Judul
+            <input name="judul" required minlength="5" maxlength="100" placeholder="Ringkasan singkat">
+          </label>
+          <label class="penuh">Isi laporan / pengumuman
+            <textarea name="isi" required minlength="10" maxlength="1000" rows="5" placeholder="Apa yang terjadi? Apa yang dibutuhkan? Tulis dengan jelas dan sopan."></textarea>
+          </label>
+          <div class="penuh">
+            <span class="label-teks" id="pilih-label">Titik lokasi di peta (opsional)</span>
+            <div id="peta-pilih" class="peta-pilih" aria-labelledby="pilih-label"></div>
+            <div class="koordinat">
+              <label>Lintang <input name="lat" id="lapor-lat" placeholder="-6.92310" autocomplete="off"></label>
+              <label>Bujur <input name="lng" id="lapor-lng" placeholder="106.25780" autocomplete="off"></label>
+              <button type="button" class="btn sekunder" id="pilih-lokasiku">Gunakan lokasi saya</button>
+              <button type="button" class="btn sekunder" id="pilih-hapus" hidden>Hapus titik</button>
+            </div>
+            <p class="kecil" id="pilih-ket" role="status">Klik peta untuk menandai lokasi, atau isi koordinat. Tanpa titik, laporan tetap tampil di timeline tetapi tidak muncul di peta.</p>
+          </div>
+          <!-- Hanya tampil untuk admin -->
+          <label class="penuh centang kotak-penting" id="lapor-penting-box" hidden>
+            <input type="checkbox" id="lapor-penting">
+            <span><strong>Tandai sebagai penting / mendesak</strong><br>
+              <span class="kecil">Laporan tetap tampil di timeline dengan tanda PENTING, dan pengguna yang sudah masuk menerima notifikasi (ikon lonceng) supaya segera melihatnya. Pakai hanya untuk informasi yang mendesak.</span></span>
+          </label>
+          <div class="penuh">
+            <button class="btn" type="submit">Kirim</button>
+            <span id="lapor-msg" role="status"></span>
+            <p class="kecil">Untuk keadaan darurat, hubungi 112.</p>
+          </div>
+        </form>
+      </section>
+      <section class="kartu" id="saya-box" aria-labelledby="saya-judul" hidden>
+        <h2 id="saya-judul">Kiriman saya</h2>
+        <ul id="saya" class="saya"></ul>
+      </section>
+    </main>
+
+    <!-- ===== Halaman: Notifikasi (admin) ===== -->
+    <main id="view-notifikasi" class="wrap" hidden>
+      <section class="kartu" aria-labelledby="notif-judul">
+        <h2 id="notif-judul">Menunggu verifikasi <span id="notif-jml"></span></h2>
+        <p class="kecil">Klik "Verifikasi" agar item tampil di timeline publik dengan tanda Terverifikasi. Judul berita atau video membuka sumber aslinya di tab baru.</p>
+        <div class="chips" id="notif-chips" role="group" aria-label="Filter notifikasi"></div>
+        <p class="notice" id="notif-info" hidden></p>
+        <ol class="feed" id="antrian"></ol>
+      </section>
+    </main>
+
+    <!-- ===== Halaman: Log Aktivitas (admin) ===== -->
+    <main id="view-log" class="wrap" hidden>
+      <section class="kartu" aria-labelledby="log-judul">
+        <h2 id="log-judul">Log aktivitas admin</h2>
+        <p class="kecil">Catatan siapa melakukan apa dan kapan. Mencakup masuk ke akun admin, verifikasi dan penghapusan item, perubahan data relawan, serta saat data pribadi relawan dibuka. Hanya admin yang dapat melihat halaman ini.</p>
+        <p id="log-msg" role="status"></p>
+        <div class="tabel-wrap"><table id="tabel-log"></table></div>
+        <p><button class="btn sekunder" type="button" id="log-lagi" hidden>Muat lebih banyak</button></p>
+      </section>
+    </main>
+
+    <!-- ===== Halaman: Donasi ===== -->
+    <main id="view-donasi" class="wrap donasi" hidden>
+      <p class="kembali-donasi"><a href="#timeline">&larr; Kembali ke Timeline</a></p>
+      <h2 class="judul-donasi">Dukung GMLS</h2>
+      <section class="kartu profil-gmls" aria-labelledby="gmls-judul">
+        <img class="logo-gmls" src="/img/gmls-logo.png" alt="Logo Gugus Mitigasi Lebak Selatan" width="225" height="225">
+        <div class="profil-teks">
+          <h3 id="gmls-judul">GMLS</h3>
+          <ul class="sosmed" aria-label="Media sosial GMLS">
+            <li><a href="https://www.facebook.com/gugusmitigasibaksel/" target="_blank" rel="noopener noreferrer" aria-label="Facebook GMLS (buka di tab baru)" title="Facebook"><img src="/icons/sosmed/facebook.png" alt="" width="24" height="24"></a></li>
+            <li><a href="https://www.instagram.com/gugusmitigasibaksel/" target="_blank" rel="noopener noreferrer" aria-label="Instagram GMLS (buka di tab baru)" title="Instagram"><img src="/icons/sosmed/instagram.png" alt="" width="24" height="24"></a></li>
+            <li><a href="https://www.youtube.com/@gugusmitigasibaksel" target="_blank" rel="noopener noreferrer" aria-label="YouTube GMLS (buka di tab baru)" title="YouTube"><img src="/icons/sosmed/youtube.png" alt="" width="24" height="24"></a></li>
+          </ul>
+          <p>Gugus Mitigasi Lebak Selatan adalah komunitas berbasis masyarakat yang bergerak di bidang mitigasi kebencanaan di Lebak Selatan.</p>
+        </div>
+      </section>
+      <section class="kartu kartu-donasi" aria-labelledby="donasi-judul">
+        <h3 id="donasi-judul">Berdonasi di sini</h3>
+        <p>Dukungan Anda membantu kegiatan mitigasi kebencanaan GMLS di Lebak Selatan. Donasi dilakukan lewat Saweria, berapa pun jumlahnya sangat berarti.</p>
+        <p><a class="btn btn-saweria" href="https://saweria.co/GMLS" target="_blank" rel="noopener noreferrer">Donasi lewat Saweria <span class="sr-only">(buka di tab baru)</span></a></p>
+        <p class="kecil">Anda akan diarahkan ke situs Saweria (layanan pihak ketiga) untuk menyelesaikan donasi. Website ini tidak menyimpan data pembayaran Anda. Tautan resmi: saweria.co/GMLS</p>
+      </section>
+    </main>
+
+    <!-- ===== Halaman: Tentang ===== -->
+    <!-- Satu kartu berisi tiga bagian bertumpuk, dipisah ruang kosong: (1) Infohub, (2) GMLS beserta logonya, (3) Developer: tiga kolom berurutan
+         (kiri, tengah, kanan), masing-masing foto dengan kotak teks singkat di bawahnya. Di HP ketiganya menumpuk ke bawah.
+         Untuk mengganti isi: ubah teks di bawah ini. Foto developer saat ini memakai logo GMLS; untuk tiap developer, ganti src="/img/gmls-logo.png"
+         dengan berkas foto (taruh di folder public/img), lalu ubah nama dan keterangan di <figcaption>. Menambah/mengurangi developer: salin atau hapus
+         satu blok <figure class="tt-foto"> (tata letak menyesuaikan; di layar lebar maksimal 3 kolom per baris). -->
+    <main id="view-tentang" class="wrap tt-hal" hidden>
+      <p class="kembali-donasi"><a href="#timeline">&larr; Kembali ke Timeline</a></p>
+      <h2 class="judul-donasi">Tentang</h2>
+      <article class="kartu tt-kartu" aria-label="Tentang Infohub, GMLS, dan developer">
+        <section class="tt-bagian" aria-labelledby="tt-infohub-j">
+          <h3 id="tt-infohub-j">Tentang Infohub</h3>
+          <p>Infohub adalah website informasi kebencanaan yang dibuat untuk membantu relawan dan masyarakat memantau kabar terkini tentang megathrust Selat Sunda, khususnya di Lebak Selatan, Banten. Di sini Anda bisa membaca berita dan video yang sudah diperiksa, melihat titik kejadian di peta, mengirim laporan lapangan, serta mendaftar sebagai relawan atau lembaga.</p>
+          <p>Setiap informasi tampil setelah diperiksa dan disetujui admin GMLS (ditandai &ldquo;Terverifikasi&rdquo;). Tetap cek ke BMKG dan BPBD Kabupaten Lebak sebelum mengambil tindakan di lapangan.</p>
+        </section>
+
+        <section class="tt-bagian tt-gmls" aria-labelledby="tt-gmls-j">
+          <img class="tt-gambar" src="/img/gmls-logo.png" alt="Logo Gugus Mitigasi Lebak Selatan" width="160" height="160" loading="lazy" decoding="async">
+          <div class="tt-teks">
+            <h3 id="tt-gmls-j">Tentang GMLS</h3>
+            <p>Gugus Mitigasi Lebak Selatan (GMLS) adalah komunitas berbasis masyarakat yang bergerak di bidang mitigasi kebencanaan di Lebak Selatan.</p>
+            <p>GMLS mengelola Infohub: admin GMLS memeriksa setiap informasi sebelum tampil, dan laporan dari tim GMLS diberi label &ldquo;Laporan GMLS&rdquo;. Ingin mendukung kegiatan GMLS? Kunjungi halaman <a href="#donasi">Donasi</a>.</p>
+          </div>
+        </section>
+
+        <section class="tt-bagian tt-dev" aria-labelledby="tt-dev-j">
+          <h3 id="tt-dev-j">Tentang Developer</h3>
+          <div class="tt-dev-baris">
+            <figure class="tt-foto">
+              <img class="tt-gambar" src="/img/abah.jpg" alt="Foto developer 1" width="160" height="160" loading="lazy" decoding="async">
+              <figcaption class="tt-kotak">
+                <strong>Anis Faisal Reza</strong>
+                <span>Direktur dari GMLS serta Founder dan Website Analyst Infohub.</span>
+              </figcaption>
+            </figure>
+            <figure class="tt-foto">
+              <img class="tt-gambar" src="/img/ricip.jpg" alt="Foto developer 2" width="160" height="160" loading="lazy" decoding="async">
+              <figcaption class="tt-kotak">
+                <strong>Ricardo Cipta</strong>
+                <span>Website Developer Infohub.</span>
+              </figcaption>
+            </figure>
+            <figure class="tt-foto">
+              <img class="tt-gambar" src="/img/bon.jpg" alt="Foto developer 3" width="160" height="160" loading="lazy" decoding="async">
+              <figcaption class="tt-kotak">
+                <strong>Bonardo Gregorius Borgias Simbolon</strong>
+                <span>Website Developer Infohub.</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      </article>
+    </main>
+
+  </div>
+</div>
+
+<!-- Pesan: wajib masuk dulu (laporan lapangan / daftar relawan) -->
+<dialog id="dlg-wajib-masuk" aria-labelledby="wm-judul" aria-describedby="wm-isi">
+  <h2 id="wm-judul">Masuk dulu untuk membuat laporan</h2>
+  <p id="wm-isi">Anda harus masuk terlebih dahulu untuk membuat laporan lapangan. Jika belum punya akun, silakan buat akun terlebih dahulu.</p>
+  <div class="aksi-dlg">
+    <a class="btn" id="wm-masuk" href="/masuk?lanjut=laporan">Log in sebagai Publik</a>
+    <a class="btn sekunder" id="wm-daftar" href="/daftar?lanjut=laporan">Buat akun</a>
+    <button class="btn sekunder" type="button" id="wm-tutup">Tutup</button>
+  </div>
+  <p class="kecil">Admin GMLS? <a href="/masuk-admin?lanjut=laporan" id="wm-admin">Log in sebagai Admin</a></p>
+</dialog>
+
+<dialog id="dlg-surat" class="dlg-surat" aria-labelledby="ds-judul">
+  <div class="ds-form">
+    <h2 id="ds-judul">Update PDF: template surat pernyataan relawan</h2>
+    <p class="kecil" id="ds-info">Memuat...</p>
+    <ol class="ds-langkah kecil">
+      <li><strong>Unggah</strong> PDF template baru (maks. 2 MB). Boleh kosong di bagian yang akan diisi data relawan.</li>
+      <li><strong>Tandai</strong> letak data: pilih jenis data di bawah, lalu klik di halaman pada garis/ruang yang akan diisi. Geser untuk memindah.</li>
+      <li><strong>Pratinjau</strong> hasilnya, lalu <strong>Simpan</strong>. Relawan berikutnya otomatis memakai template ini.</li>
+    </ol>
+    <div class="ds-berkas">
+      <label class="btn sekunder" for="ds-file">Pilih file PDF template baru</label>
+      <input type="file" id="ds-file" accept="application/pdf,.pdf" hidden>
+      <span class="kecil" id="ds-nama-file"></span>
+    </div>
+    <div class="ds-chips" id="ds-chips" role="group" aria-label="Jenis data yang bisa ditandai"></div>
+    <p class="kecil" id="ds-petunjuk" role="status"></p>
+    <div class="ds-panel" id="ds-panel" hidden>
+      <strong id="ds-panel-judul"></strong>
+      <label>Ukuran huruf <input type="number" id="ds-u" min="5" max="30" step="0.5"></label>
+      <label>Lebar kotak <input type="number" id="ds-l" min="10" max="600" step="1"></label>
+      <label>Rata <select id="ds-a"><option value="l">Kiri</option><option value="c">Tengah</option><option value="r">Kanan</option></select></label>
+      <label class="ds-cek"><input type="checkbox" id="ds-w"> Tutup tulisan/titik di bawahnya (kotak putih)</label>
+      <button type="button" class="btn sekunder" id="ds-hapus">Hapus penanda</button>
+    </div>
+    <div class="ds-halaman-wrap" id="ds-halaman-wrap" tabindex="0" aria-label="Pratinjau halaman template"></div>
+    <p id="ds-msg" role="status" class="kecil"></p>
+    <div class="ds-aksi">
+      <button type="button" class="btn" id="ds-simpan">Simpan</button>
+      <button type="button" class="btn sekunder" id="ds-pratinjau">Pratinjau PDF terisi</button>
+      <button type="button" class="btn sekunder" id="ds-bawaan">Kembalikan ke bawaan</button>
+      <button type="button" class="btn sekunder" id="ds-batal">Tutup</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="dialog.js"></script>
+<script src="app.js"></script>
+<script src="find.js"></script>
+<script src="peta.js"></script>
+<script src="baca.js"></script>
+<script src="dasbor.js"></script>
+<script src="surat.js"></script>
+<script src="surat-editor.js"></script>
+<script src="akun.js"></script>
+<script src="menu.js"></script>
+<script src="ux.js"></script>
+</body>
+</html>

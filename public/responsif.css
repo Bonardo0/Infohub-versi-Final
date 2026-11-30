@@ -1,0 +1,88 @@
+/* Tampilan HP dan tablet + bilah atas. Dimuat setelah style.css, jadi aturan di sini menimpa yang di style.css.
+   Titik ubah: 1023px ke bawah = menu samping berupa laci yang dibuka lewat tombol tiga garis (HP, iPad tegak, tablet kecil).
+               1024px ke atas = menu samping tampil di sisi kiri (laptop, iPad mendatar) dan bisa disembunyikan/ditampilkan dengan tombol tiga garis yang sama. */
+
+/* Menjaga isi tidak keluar dari layar, juga pada iPhone berponi (safe area) */
+html { -webkit-text-size-adjust: 100%; }
+img, svg, video { max-width: 100%; }
+.wrap { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+.item h2, .item .isi, .meta { overflow-wrap: anywhere; }
+.tabel-wrap { -webkit-overflow-scrolling: touch; }
+
+/* Isian formulir tidak boleh lebih lebar dari kotaknya (kolom foto dan nomor HP pada layar sempit) */
+.form label, .hp { min-width: 0; }
+.form input, .form select, .form textarea { min-width: 0; max-width: 100%; }
+.form input[type="file"] { width: 100%; }
+
+/* ---- Bilah atas (tetap terlihat saat digulir) ---- */
+.topbar { position: sticky; top: 0; z-index: 1100; background: var(--header); color: #fff; padding-top: env(safe-area-inset-top); }
+.topbar-in { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; padding-top: .4rem; padding-bottom: .4rem; }
+.topbar-merek { display: none; font-weight: 700; color: #fff; }
+.topbar .akun { margin-left: auto; justify-content: flex-end; min-width: 0; }
+.btn-menu { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .8rem; background: #fff; color: var(--ink); border: 0; border-radius: 10px; font-weight: 700; }
+.btn-menu:hover { background: #e4f0f1; }
+.btn-menu img { width: 24px; height: 24px; }
+.top { padding-top: 1rem; }
+.menu-latar { position: fixed; inset: 0; z-index: 1900; background: rgba(7, 50, 44, .5); }
+
+/* ---- Laptop/layar lebar: menu samping tampil, dan bisa disembunyikan dengan tombol tiga garis (pilihan diingat) ---- */
+@media (min-width: 1024px) {
+  #sidebar { transition: width .25s ease, padding .25s ease, visibility 0s; overflow-x: hidden; }
+  body.menu-tersembunyi #sidebar { width: 0; padding-left: 0; padding-right: 0; border-right-width: 0; visibility: hidden; transition: width .25s ease, padding .25s ease, visibility 0s linear .25s; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) { #sidebar, body.menu-tersembunyi #sidebar { transition: none; } }
+
+/* ---- HP dan tablet: menu samping jadi laci yang bisa dibuka-tutup ---- */
+@media (max-width: 1023px) {
+  .app { display: block; }
+  #sidebar {
+    position: fixed; z-index: 2000; top: 0; left: 0; bottom: 0; height: 100vh; height: 100dvh; width: min(300px, 86vw);
+    padding-top: calc(1rem + env(safe-area-inset-top)); padding-left: calc(.75rem + env(safe-area-inset-left));
+    box-shadow: 0 0 40px rgba(0, 0, 0, .25);
+    transform: translateX(-105%); visibility: hidden;   /* tersembunyi dan tidak bisa difokus dengan tombol Tab */
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  #sidebar.buka { transform: none; visibility: visible; transition: transform .25s ease; }
+  body.menu-buka { overflow: hidden; }
+  .topbar-merek { display: inline; }
+  #sidebar a { min-height: 48px; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) { #sidebar, #sidebar.buka { transition: none; } }
+
+/* ---- Tablet kecil dan HP ---- */
+@media (max-width: 899px) {
+  .layout { padding-top: 1rem; }
+  /* kolom isian dan pilihan selalu 16px agar iPhone tidak memperbesar halaman saat kolom diketuk */
+  input, select, textarea { font-size: 16px; }
+  select.pil { font-size: 16px; }
+  .chip { min-height: 40px; }
+  .tools select { flex: 1 1 100%; }
+}
+
+@media (max-width: 599px) {
+  .topbar-merek { display: none; }                /* nama situs sudah tampil besar tepat di bawahnya */
+  .topbar .akun > span:first-child { display: none; } /* sapaan "Halo, ..." disembunyikan di HP; lencana Admin/Publik dan tombol Keluar tetap ada */
+  .topbar .akun { gap: .4rem; font-size: .9rem; }
+  .topbar .akun .btn { padding: .5rem .8rem; min-height: 40px; }
+  .btn-menu span { display: none; }              /* HP kecil: cukup ikon tiga garis */
+  .btn-menu { padding: .4rem .6rem; }
+  .top h1 { font-size: 1.5rem; }
+  .top p { font-size: .92rem; }
+  .status { font-size: .9rem; }
+  #refresh { min-height: 40px; }
+  .kartu { padding: .9rem .85rem; }
+  fieldset.form { padding: .7rem .75rem .9rem; }
+  /* rincian relawan (admin): satu kolom agar tidak melebar ke samping */
+  tr.detail dl.rinci { grid-template-columns: 1fr; gap: .1rem; }
+  tr.detail dl.rinci dt { margin-top: .5rem; }
+  .menu-isi { max-width: calc(100vw - 2rem); min-width: 13rem; }
+  .saya li { align-items: flex-start; }
+  .aksi .btn, .aksi-dlg .btn { flex: 1 1 auto; text-align: center; }
+  .peta-besar { min-height: 320px; height: 62vh; }
+  .peta-pilih { height: 240px; }
+}
+
+/* ---- HP berlayar sangat sempit (320px) ---- */
+@media (max-width: 359px) {
+  .wrap { padding-left: max(.75rem, env(safe-area-inset-left)); padding-right: max(.75rem, env(safe-area-inset-right)); }
+}

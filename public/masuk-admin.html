@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Login Admin - Siaga Lebak Selatan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/akun-halaman.css">
+  <link rel="stylesheet" href="/ux.css">
+  <link rel="icon" type="image/png" href="/img/infohub-favicon.png">
+</head>
+<body class="admin">
+<main class="halaman halaman-sempit">
+  <a class="kembali" href="/"><svg class="ikon-kembali" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Kembali ke beranda</span></a>
+  <section class="kartu" aria-labelledby="judul-form">
+    <a class="merek-akun" href="/" aria-label="Infohub, ke beranda"><img src="/img/infohub-logo.png" alt="" width="191" height="199"></a>
+    <nav class="tab-peran" aria-label="Pilih jenis akun">
+      <a href="/masuk">Publik</a>
+      <a href="/masuk-admin" aria-current="page">Admin GMLS</a>
+    </nav>
+    <p class="lencana-admin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg> Khusus admin GMLS</p>
+    <h1 id="judul-form">Masuk sebagai Admin</h1>
+    <p class="sub">Area pengelola: verifikasi berita dan laporan, serta kelola relawan. Setiap login admin tercatat di log aktivitas.</p>
+    <form id="form" data-aksi="login" data-peran="admin">
+      <label><span class="lbl">Email admin</span> <input data-ikon="surel" type="email" name="email" required maxlength="120" autocomplete="email" placeholder="Email akun admin"></label>
+      <label><span class="lbl">Password</span> <input data-ikon="kunci" type="password" name="password" required maxlength="100" autocomplete="current-password" placeholder="Tulis password Anda"></label>
+      <a class="lupa" href="/lupa-password">Lupa password?</a>
+      <p class="galat" id="galat" role="alert"></p>
+      <button class="tombol" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg> <span class="tbl-teks">Login Admin</span></button>
+    </form>
+  </section>
+</main>
+<script src="/akun-halaman.js"></script>
+<script src="/ux.js"></script>
+</body>
+</html>
