@@ -360,7 +360,7 @@ APP_URL=https://alamat-situs-anda
 ```
 Di Hostinger isi lewat **Environment variables** di panel, bukan file `.env`. Setelah itu lihat log awal server: harus muncul "HTTPS: semua permintaan http dialihkan ke https", dan **tidak** ada peringatan `TRUST_PROXY`/`NODE_ENV`.
 
-### Akun database dengan hak terbatas
+### (Revisi 31) Akun database dengan hak terbatas
 Jangan memakai `root` di server sungguhan. Aplikasi membuat dan mengubah tabel sendiri saat mulai, jadi hak yang dibutuhkan:
 ```sql
 CREATE USER 'siaga_app'@'localhost' IDENTIFIED BY 'ganti-dengan-password-panjang';
@@ -369,7 +369,7 @@ FLUSH PRIVILEGES;
 ```
 Lalu isi `DB_USER`/`DB_PASSWORD` dengan akun itu. Di Hostinger, user yang dibuat lewat hPanel sudah terbatas pada satu database; yang penting bukan `root`.
 
-## Verifikasi pendaftaran relawan oleh admin
+## (Revisi 32) Verifikasi pendaftaran relawan oleh admin
 Pendaftar baru tidak langsung masuk ke tabel **Daftar Relawan & Lembaga**. Alurnya:
 1. Pendaftar mengisi formulir. Barisnya berstatus `menunggu` (kolom `verifikasi` di tabel `relawan`) dan belum tampil di tabel publik maupun statistik.
 2. Admin melihatnya di tabel **Pendaftar Relawan Baru** (di atas Daftar Relawan & Lembaga, hanya terlihat admin) lalu menekan **Terima** atau **Tolak** (alasan wajib).
@@ -380,12 +380,12 @@ Pendaftar baru tidak langsung masuk ke tabel **Daftar Relawan & Lembaga**. Alurn
 Database: kolom baru `verifikasi`, `verifikasi_at`, `alasan_tolak`, `diperbarui_at` di tabel `relawan` ditambahkan otomatis saat `npm start` (tidak perlu `npm install` ulang). Relawan yang sudah ada otomatis berstatus `diterima`, jadi tidak ada yang hilang dari daftar.
 Rute baru: `POST /api/relawan/:id/terima`, `POST /api/relawan/:id/tolak` (admin), `GET /api/relawan/saya/data` dan `PUT /api/relawan/saya` (pendaftar yang ditolak). Pendaftar yang belum diterima tidak bisa mengubah status, tidak bisa ditugaskan, dan tidak tampil di publik. Bila pendaftar menghapus datanya sebelum diterima, barisnya dihapus total.
 
-## Perbaikan: kirim ulang pendaftaran yang ditolak (PUT /api/relawan/saya)
+## (Revisi 33) Perbaikan: kirim ulang pendaftaran yang ditolak (PUT /api/relawan/saya)
 - **Penyebab galat "Terjadi kesalahan di server" / `PayloadTooLargeError`:** batas ukuran kiriman 8 MB (untuk foto dan surat) hanya berlaku untuk `POST /relawan`. `PUT /relawan/saya` (formulir yang sama, setelah ditolak) ikut batas kecil 30 KB, jadi begitu foto atau surat diunggah ulang, kirimannya ditolak sebelum menyentuh database. Sekarang kedua rute memakai batas 8 MB (`bawaBerkas` di `api.js`). Batas per berkas tetap: foto 400 KB, surat 2 MB.
 - **Foto/surat tidak hilang dari database.** Yang tersimpan tetap dipakai bila tidak diunggah ulang. Yang kosong hanya kolom file di browser (browser tidak mengizinkan kolom file terisi otomatis). Sekarang formulir perbaikan menampilkan foto yang tersimpan dan tautan ke surat yang tersimpan.
 - Pesan galat untuk kiriman terlalu besar kini jelas (HTTP 413), dan browser memeriksa total ukuran lebih dulu sebelum mengirim.
 
-## Pendaftar ditolak: tombol Hapus, dan Unduh CSV
+## (Revisi 34) Pendaftar ditolak: tombol Hapus, dan Unduh CSV
 - **Pendaftar Relawan Baru:** baris yang berstatus **Ditolak** kini menampilkan tombol **Hapus** (bukan Terima). Hapus meminta konfirmasi, lalu menghapus baris beserta foto dan suratnya lewat rute admin yang sudah ada (`DELETE /api/relawan/:id`). Akun login pendaftar tetap ada, jadi ia boleh mendaftar lagi. Yang berstatus Menunggu tetap Detail, Terima, dan Tolak.
 - **Unduh CSV (hanya admin):** tombol di pojok kanan atas kartu *Daftar Relawan & Lembaga* (yang sudah diterima) dan kartu *Pendaftar Relawan Baru* (menunggu + ditolak). Rutenya `GET /api/relawan/ekspor?kelompok=diterima|pendaftar` di `api.js`.
   - Hanya data teks: foto profil dan berkas surat tidak ikut. Relawan yang sudah menghapus data pribadinya hanya muncul dengan kolom non-pribadi.
@@ -393,27 +393,27 @@ Rute baru: `POST /api/relawan/:id/terima`, `POST /api/relawan/:id/tolak` (admin)
   - Nomor HP ditulis `0812-3456-789` agar Excel tetap menganggapnya teks. Sel yang berawalan `=`, `+`, `-`, `@` diberi awalan `'` supaya tidak dibaca sebagai rumus (CSV injection dari isian pendaftar).
   - Tiap unduhan dicatat di Log Aktivitas (`ekspor_relawan`) dan dibatasi 10 kali per 10 menit per IP.
 
-## Cluster Kebencanaan (dulu "Keahlian")
+## (Revisi 35) Cluster Kebencanaan (dulu "Keahlian")
 "Keahlian" diganti **Cluster Kebencanaan** dengan enam pilihan, urutannya: Pencarian dan Pertolongan, Pengungsian dan Perlindungan, Logistik, Kesehatan, Pendidikan, Pemulihan.
 - Berubah di semua tampilan: dropdown formulir pendaftaran, dropdown "Cluster Kebencanaan pada pengalaman tersebut" (enam cluster + Lainnya), label "Detail cluster kebencanaan", kolom tabel (publik dan admin), kartu statistik, pesan galat, dan judul kolom unduhan CSV.
 - Daftar pilihannya ada di tiga tempat yang harus sama: `KEAHLIAN` di `api.js`, dua `<select>` di `public/index.html`, dan `KEAHLIAN` + `WARNA_KEAHLIAN` di `public/dasbor.js`.
 - Nama kolom database (`keahlian`) dan kunci JSON sengaja TIDAK diganti supaya tidak ada yang rusak. Yang berubah hanya yang dilihat pengguna.
 - Data lama: saat `npm start`, isian yang padanannya jelas disesuaikan otomatis (Pencarian & Penyelamatan -> Pencarian dan Pertolongan, Kesehatan & Medis -> Kesehatan, Logistik & Dapur -> Logistik). Psikolog, Konstruksi dan Infrastruktur, serta Komunikasi & Teknologi tidak punya padanan jelas, jadi tidak diubah dan tampil abu-abu di statistik sampai admin memutuskan.
 
-## Fitur Posko dihapus
+## (Revisi 36) Fitur Posko dihapus
 Fitur Posko (titik posko di peta, tombol "Tambah posko", dan rute `/api/posko`) sudah dihapus dari website. Peta hanya menampilkan gempa, peringatan tsunami, Laporan Masyarakat, dan Laporan GMLS.
 - Tabel `posko` dibuang dari database otomatis saat `npm start` (data posko yang ada ikut hilang; cadangkan dulu dengan `mysqldump <nama_database> posko > posko-cadangan.sql` bila perlu).
 - Catatan lama di Log Aktivitas tentang posko tidak dihapus (itu catatan audit).
 - Kata "posko" di pencarian berita (`server.js`, kelompok "Kebutuhan Relawan", dan `public/find.js`, pilihan "Relawan & posko") hanya kata kunci untuk mencari berita, bukan fitur Posko.
 
-## Revisi: link WhatsApp baru, tombol setelah diterima, kategori Tanah Longsor dan Banjir
+## (Revisi 37) Revisi: link WhatsApp baru, tombol setelah diterima, kategori Tanah Longsor dan Banjir
 - **Link grup WhatsApp baru** (`https://chat.whatsapp.com/JGRjsY5MUk68j9pGSpC4VR`). Alamat grup cukup diganti di satu tempat: konstanta `WA_KOMUNITAS` di `public/akun.js` (tombol di halaman Relawan & Lembaga mengambil alamatnya dari konstanta itu). Alamat cadangan di `public/index.html` (`#btn-wa`) sudah ikut diperbarui.
 - **Tombol hanya muncul setelah pendaftaran DITERIMA admin.** Popup "Pendaftaran terkirim" tidak lagi memuat tombol (hanya menyebutnya). Kartu **Komunitas WhatsApp Relawan** di halaman Relawan & Lembaga tersembunyi selama status Menunggu atau Ditolak, lalu tampil di bagian paling atas setelah diterima (dulu ada di bawah tombol "Hapus data relawan saya").
 - **Notifikasi saat diterima** kini menyebut komunitas WhatsApp dan memuat tombol **Join Whatsapp Community** di panel lonceng (`jenis` notifikasi baru: `relawan_diterima`, kolom `jenis` VARCHAR(20) cukup, tanpa migrasi). Notifikasi diterima yang sudah terkirim sebelumnya (dalam 7 hari) juga ikut mendapat tombol.
 - **Kategori baru `Tanah Longsor` dan `Banjir`:** muncul di filter kategori halaman Peta, pilihan kategori formulir Laporan Lapangan, validasi di server (`KATEGORI` di `api.js`), pewarnaan (`WARNA` di `public/app.js`), topik "Cari langsung", dan penandaan kategori berita (`server.js`). Catatan: berita tetap harus lolos filter inti `INTI` (judul memuat megathrust/gempa/tsunami), jadi berita banjir atau longsor murni tidak ikut masuk. Itu aturan lama Anda dan tidak diubah.
 - Berkas di akar proyek `akun.js`, `index.html`, `find.js`, `peta.js` (versi lama): `server.js` tidak memakainya. Yang dipakai adalah folder `public/`.
 
-## Update PDF: mengganti template surat pernyataan relawan (admin)
+## (Revisi 38) Update PDF: mengganti template surat pernyataan relawan (admin)
 Di halaman **Relawan & Lembaga** (login admin) ada baris **Surat Pernyataan Relawan** dengan tombol **Update PDF**:
 1. Unggah file PDF template baru (maks. 2 MB, tanpa kata sandi).
 2. Pilih jenis data (nama, tempat/tanggal lahir, alamat, telepon, email, pekerjaan, kota, tanggal, nama), lalu klik di halaman pada tempat data itu dicetak. Penanda bisa digeser (atau tombol panah), diatur ukuran huruf/lebar/rata, dan diberi kotak putih untuk menutup titik-titik.
